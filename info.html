@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>User info</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="box wide">
+    <div class="top">Hello, <span id="hello"></span>! <a href="#" onclick="exitUser()">exit</a></div>
+    <h2>User info</h2>
+
+    <div class="cols">
+      <div>
+        <div class="row"><label>First Name:</label><span class="error" id="firstNameError"></span></div>
+        <input type="text" id="firstName">
+      </div>
+      <div>
+        <div class="row"><label>Last Name:</label><span class="error" id="lastNameError"></span></div>
+        <input type="text" id="lastName">
+      </div>
+      <div>
+        <div class="row"><label>Year of birth:</label><span class="error" id="yearError"></span></div>
+        <input type="text" id="year">
+      </div>
+      <div>
+        <div class="row"><label>Gender:</label></div>
+        <select id="gender">
+          <option value="male">male</option>
+          <option value="female">female</option>
+        </select>
+      </div>
+      <div>
+        <div class="row"><label>Phone number:</label><span class="error" id="phoneError"></span></div>
+        <input type="text" id="phone">
+      </div>
+      <div>
+        <div class="row"><label>Skype:</label><span class="error" id="skypeError"></span></div>
+        <input type="text" id="skype">
+      </div>
+    </div>
+
+    <button onclick="save()">Save</button>
+  </div>
+
+  <script>
+    // если нет данных, отправляем на регистрацию
+    var email = localStorage.getItem("email");
+    if (email == null) {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("hello").innerHTML = email;
+
+    // показываем сохраненные данные, если они есть
+    var fields = ["firstName", "lastName", "year", "gender", "phone", "skype"];
+    for (var i = 0; i < fields.length; i++) {
+      var value = localStorage.getItem(fields[i]);
+      if (value != null) {
+        document.getElementById(fields[i]).value = value;
+      }
+    }
+
+    // кнопка exit
+    function exitUser() {
+      localStorage.clear();
+      window.location.href = "index.html";
+    }
+
+    // проверка имени или фамилии: до 20 символов, только буквы
+    function checkName(name) {
+      if (name.length == 0 || name.length > 20) {
+        return false;
+      }
+      for (var i = 0; i < name.length; i++) {
+        // у буквы большая и маленькая версии разные
+        if (name[i].toLowerCase() == name[i].toUpperCase()) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function save() {
+      var firstName = document.getElementById("firstName").value;
+      var lastName = document.getElementById("lastName").value;
+      var year = document.getElementById("year").value;
+      var gender = document.getElementById("gender").value;
+      var phone = document.getElementById("phone").value;
+      var skype = document.getElementById("skype").value;
+      var ok = true;
+
+      // стираем старые ошибки
+      document.getElementById("firstNameError").innerHTML = "";
+      document.getElementById("lastNameError").innerHTML = "";
+      document.getElementById("yearError").innerHTML = "";
+      document.getElementById("phoneError").innerHTML = "";
+      document.getElementById("skypeError").innerHTML = "";
+
+      // имя и фамилия
+      if (checkName(firstName) == false) {
+        document.getElementById("firstNameError").innerHTML = "Wrong first name";
+        ok = false;
+      }
+      if (checkName(lastName) == false) {
+        document.getElementById("lastNameError").innerHTML = "Wrong last name";
+        ok = false;
+      }
+
+      // год рождения: от 1900 до текущего
+      var nowYear = new Date().getFullYear();
+      if (year.length != 4 || isNaN(year) || year < 1900 || year > nowYear) {
+        document.getElementById("yearError").innerHTML = "Wrong year";
+        ok = false;
+      }
+
+      // телефон (необязательный): цифры, пробел, скобки, дефис, от 10 до 12 цифр
+      if (phone != "") {
+        var allowedPhone = "0123456789 ()-";
+        var digits = 0;
+        var phoneOk = true;
+
+        for (var j = 0; j < phone.length; j++) {
+          if (allowedPhone.indexOf(phone[j]) == -1) {
+            phoneOk = false;
+          }
+          if (phone[j] >= "0" && phone[j] <= "9") {
+            digits++;
+          }
+        }
+
+        if (phoneOk == false || digits < 10 || digits > 12) {
+          document.getElementById("phoneError").innerHTML = "Wrong phone";
+          ok = false;
+        }
+      }
+
+      // skype (необязательный): буквы, цифры, дефис, точка
+      if (skype != "") {
+        var allowedSkype = "abcdefghijklmnopqrstuvwxyz0123456789-.";
+        var skypeOk = true;
+
+        for (var k = 0; k < skype.length; k++) {
+          if (allowedSkype.indexOf(skype[k].toLowerCase()) == -1) {
+            skypeOk = false;
+          }
+        }
+
+        if (skypeOk == false) {
+          document.getElementById("skypeError").innerHTML = "Wrong skype";
+          ok = false;
+        }
+      }
+
+      // если все хорошо, сохраняем
+      if (ok == true) {
+        localStorage.setItem("firstName", firstName);
+        localStorage.setItem("lastName", lastName);
+        localStorage.setItem("year", year);
+        localStorage.setItem("gender", gender);
+        localStorage.setItem("phone", phone);
+        localStorage.setItem("skype", skype);
+      }
+    }
+  </script>
+</body>
+</html>

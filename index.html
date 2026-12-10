@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Registration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="box">
+    <h2>Registration</h2>
+
+    <div class="row"><label>Email:</label><span class="error" id="emailError"></span></div>
+    <input type="text" id="email">
+
+    <div class="row"><label>Password:</label><span class="error" id="passError"></span></div>
+    <input type="password" id="password">
+
+    <div class="row"><label>Repeat:</label><span class="error" id="repeatError"></span></div>
+    <input type="password" id="repeat">
+
+    <button onclick="signUp()">Sign Up</button>
+  </div>
+
+  <script>
+    // если пользователь уже есть, сразу идем на вторую страницу
+    if (localStorage.getItem("email") != null) {
+      window.location.href = "info.html";
+    }
+
+    function signUp() {
+      var email = document.getElementById("email").value;
+      var pass = document.getElementById("password").value;
+      var repeat = document.getElementById("repeat").value;
+      var ok = true;
+
+      // стираем старые ошибки
+      document.getElementById("emailError").innerHTML = "";
+      document.getElementById("passError").innerHTML = "";
+      document.getElementById("repeatError").innerHTML = "";
+
+      // ПРОВЕРКА ПОЧТЫ
+      var at = email.indexOf("@");
+      var emailOk = true;
+
+      // до @ минимум 3 символа
+      if (at < 3) {
+        emailOk = false;
+      } else {
+        var name = email.substring(0, at);
+        var domain = email.substring(at + 1);
+        var allowed = "abcdefghijklmnopqrstuvwxyz0123456789.-_";
+
+        // домен должен быть с точкой
+        if (domain.indexOf(".") == -1 || domain.length < 3) {
+          emailOk = false;
+        }
+
+        // проверяем каждый символ до @
+        for (var i = 0; i < name.length; i++) {
+          if (allowed.indexOf(name[i].toLowerCase()) == -1) {
+            emailOk = false;
+          }
+        }
+      }
+
+      if (emailOk == false) {
+        document.getElementById("emailError").innerHTML = "Wrong email address";
+        ok = false;
+      }
+
+      // ПРОВЕРКА ПАРОЛЯ
+      var hasLower = false;
+      var hasUpper = false;
+      var hasDigit = false;
+
+      for (var j = 0; j < pass.length; j++) {
+        var c = pass[j];
+        if (c >= "a" && c <= "z") {
+          hasLower = true;
+        }
+        if (c >= "A" && c <= "Z") {
+          hasUpper = true;
+        }
+        if (c >= "0" && c <= "9") {
+          hasDigit = true;
+        }
+      }
+
+      if (pass.length < 6 || !hasLower || !hasUpper || !hasDigit) {
+        document.getElementById("passError").innerHTML = "Wrong password";
+        ok = false;
+      }
+
+      // ПОВТОР ПАРОЛЯ
+      if (repeat == "" || repeat != pass) {
+        document.getElementById("repeatError").innerHTML = "Passwords must match";
+        ok = false;
+      }
+
+      // если ошибок нет, сохраняем и переходим
+      if (ok == true) {
+        localStorage.setItem("email", email);
+        localStorage.setItem("password", pass);
+        window.location.href = "info.html";
+      }
+    }
+  </script>
+</body>
+</html>
